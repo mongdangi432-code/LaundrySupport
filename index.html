@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>세탁실 타이머</title>
+        <meta charset="utf-8">
+        
+        <link rel="stylesheet" href="style.css">
+        <script src="main.js"></script>
+    </head>
+
+    <body>
+        <div id="wrapper">
+            <div id="clockArea">
+                <h2>현재 시각 <span id="clock">00:00:00</span></h2>
+            </div>
+            
+            <div id="reminderArea">
+                <div class="reminderObj">
+                    <span class="reminderTitle">J동 세탁 시작</span>
+                    <span class="reminderClock" onclick="checked[0] = !checked[0];">00:00:00</span>
+                </div>
+                <div class="reminderObj">
+                    <span class="reminderTitle">점심식사 지원</span>
+                    <span class="reminderClock" onclick="checked[1] = !checked[1];">00:00:00</span>
+                </div>
+                <div class="reminderObj">
+                    <span class="reminderTitle">점심시간</span>
+                    <span class="reminderClock" onclick="checked[2] = !checked[2];">00:00:00</span>
+                </div>
+                <div class="reminderObj">
+                    <span class="reminderTitle">J동 건조 시작 / 빨래 걷기</span>
+                    <span class="reminderClock" onclick="checked[3] = !checked[3];">00:00:00</span>
+                </div>
+                <div class="reminderObj">
+                    <span class="reminderTitle">S동 세탁 시작</span>
+                    <span class="reminderClock" onclick="checked[4] = !checked[4];">00:00:00</span>
+                </div>
+                <div class="reminderObj">
+                    <span class="reminderTitle">M동 세탁 시작</span>
+                    <span class="reminderClock" onclick="checked[5] = !checked[5];">00:00:00</span>
+                </div>
+                <div class="reminderObj">
+                    <span class="reminderTitle">S동 건조 시작</span>
+                    <span class="reminderClock" onclick="checked[6] = !checked[6];">00:00:00</span>
+                </div>
+                <div class="reminderObj">
+                    <span class="reminderTitle">M동 건조 시작</span>
+                    <span class="reminderClock" onclick="checked[7] = !checked[7];">00:00:00</span>
+                </div>
+                <div class="reminderObj">
+                    <span class="reminderTitle">건조기 마감 / 저녁식사 지원</span>
+                    <span class="reminderClock" onclick="checked[8] = !checked[8];">00:00:00</span>
+                </div>
+            </div>
+            
+            <div id="timerArea">
+                <div class="timerObj" data-toggle="OFF">
+                    <span class="timerTitle">세탁기(S)</span>
+                    <div>
+                        <span class="timerClock">00:00:00</span>
+                        <input class="timerToggleBtn" type="button" value="재시작" onclick="timerToggle(0);">
+                    </div>
+                    <div>
+                        <input class="timerSetText" type="text" value="00:40:00" placeholder="00:00:00">
+                        <input class="timerSetBtn" type="button" value="SET" onclick="setTime(0)">
+                    </div>
+                </div>
+                <div class="timerObj" data-toggle="OFF">
+                    <span class="timerTitle">세탁기(M)</span>
+                    <div>
+                        <span class="timerClock">00:00:00</span>
+                        <input class="timerToggleBtn" type="button" value="재시작" onclick="timerToggle(1);">
+                    </div>
+                    <div>
+                        <input class="timerSetText" type="text" value="00:40:00" placeholder="00:00:00">
+                        <input class="timerSetBtn" type="button" value="SET" onclick="setTime(1)">
+                    </div>
+                </div>
+                <div class="timerObj" data-toggle="OFF">
+                    <span class="timerTitle">세탁기(J)</span>
+                    <div>
+                        <span class="timerClock">00:00:00</span>
+                        <input class="timerToggleBtn" type="button" value="재시작" onclick="timerToggle(2);">
+                    </div>
+                    <div>
+                        <input class="timerSetText" type="text" value="00:40:00" placeholder="00:00:00">
+                        <input class="timerSetBtn" type="button" value="SET" onclick="setTime(2)">
+                    </div>
+                </div>
+                <div class="timerObj" data-toggle="OFF">
+                    <span class="timerTitle">건조기(대)</span>
+                    <div>
+                        <span class="timerClock">00:00:00</span>
+                        <input class="timerToggleBtn" type="button" value="재시작" onclick="timerToggle(3);">
+                    </div>
+                    <div>
+                        <input class="timerSetText" type="text" value="00:40:00" placeholder="00:00:00">
+                        <input class="timerSetBtn" type="button" value="SET" onclick="setTime(3)">
+                    </div>
+                </div>
+                <div class="timerObj" data-toggle="OFF">
+                    <span class="timerTitle">건조기(소)</span>
+                    <div>
+                        <span class="timerClock">00:00:00</span>
+                        <input class="timerToggleBtn" type="button" value="재시작" onclick="timerToggle(4);">
+                    </div>
+                    <div>
+                        <input class="timerSetText" type="text" value="00:40:00" placeholder="00:00:00">
+                        <input class="timerSetBtn" type="button" value="SET" onclick="setTime(4)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let now = new Date();
+            let reminderClock = Array.from(document.getElementsByClassName("reminderClock"))
+            let target = ["11:00:00", "11:35:00", "12:15:00", "13:30:00", "14:40:00", "15:10:00", "15:20:00", "15:50:00", "16:35:00"];
+            let checked = [false, false, false, false, false, false, false];
+            let timerObj = Array.from(document.getElementsByClassName("timerObj"));
+            let timerData = timerObj.map(item => getTimeOnToday(item.querySelector(".timerSetText").value));
+
+            setInterval(() => {
+                // 1. 현재 시간 업데이트
+                now = new Date();
+                document.getElementById("clock").innerText = getTimeFormatObj(now);
+                
+                // 2. 남은 시간 업데이트
+                for (let i = 0; i < reminderClock.length; i++) {
+                    reminderClock[i].innerText = getTimeFormatNum(timeDifference(getTimeOnToday(target[i]), now));
+                    if (reminderClock[i].innerText === "00:00:00"){
+                        if (!checked[i]) {
+                            document.getElementsByClassName("reminderObj")[i].style.backgroundColor = 'pink';
+                        } else {
+                            document.getElementsByClassName("reminderObj")[i].style.backgroundColor = 'powderblue';
+                        }
+                    }
+                }
+
+                // 3. 타이머 업데이트
+                for (let i = 0; i < timerObj.length; i++) {
+                    if (timerObj[i].dataset.toggle === "ON"){
+                        if (getTimeFormatObj(timerData[i]) === "00:00:00"){
+                            timerToggle(i)
+                            timerObj[i].style.backgroundColor = 'pink';
+                        } else{
+                            timerData[i].setSeconds(timerData[i].getSeconds()-1);
+                        }
+                    }
+                    timerObj[i].querySelector(".timerClock").innerText = getTimeFormatObj(timerData[i]);
+                }
+            }, 1000);
+        </script>
+    </body>
+</html>
